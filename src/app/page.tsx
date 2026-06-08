@@ -1,65 +1,179 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { APP_NAME, proxiedAvatar } from "@/lib/user";
+import { useProfile } from "@/lib/useProfile";
+
+export default function ChangePasswordPage() {
+  const router = useRouter();
+  const user = useProfile();
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [logoutOthers, setLogoutOthers] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const isValid = useMemo(() => {
+    return (
+      currentPassword.trim().length >= 6 &&
+      newPassword.trim().length >= 6 &&
+      newPassword === confirmPassword
+    );
+  }, [currentPassword, newPassword, confirmPassword]);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!isValid || submitting) return;
+    setSubmitting(true);
+    const query = window.location.search;
+    router.push(query ? `/otp${query}` : "/otp");
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      {/* Header */}
+      <button
+        type="button"
+        aria-label="Voltar"
+        onClick={() => router.back()}
+        className="-ml-1 mb-4 flex h-8 w-8 items-center justify-center text-white"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+
+      {/* Conta */}
+      <div className="mb-2 flex items-center gap-2.5">
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={proxiedAvatar(user.avatarUrl)}
+            alt={user.username}
+            referrerPolicy="no-referrer"
+            className="h-8 w-8 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <div className="h-8 w-8 shrink-0 rounded-full bg-zinc-700" />
+        )}
+        <p className="text-[15px] text-zinc-300">
+          <span className="font-normal">{user.username}</span>
+          <span className="mx-1.5 text-zinc-500">•</span>
+          <span>{APP_NAME}</span>
+        </p>
+      </div>
+
+      <h1 className="text-[28px] font-bold leading-tight tracking-tight text-white">
+        Alterar senha
+      </h1>
+
+      <p className="mt-2 text-[15px] leading-snug text-zinc-300">
+        A senha deve ter no mínimo 6 caracteres e incluir uma combinação de
+        números, letras e caracteres especiais (!$@%).
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-6 flex flex-1 flex-col">
+        <div className="flex flex-col gap-3">
+          <PasswordField
+            placeholder="Senha atual"
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            autoComplete="current-password"
+          />
+          <PasswordField
+            placeholder="Nova senha"
+            value={newPassword}
+            onChange={setNewPassword}
+            autoComplete="new-password"
+          />
+          <PasswordField
+            placeholder="Confirmar nova senha"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            autoComplete="new-password"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <label className="mt-5 flex cursor-pointer items-start gap-3 select-none">
+          <input
+            type="checkbox"
+            checked={logoutOthers}
+            onChange={(e) => setLogoutOthers(e.target.checked)}
+            className="sr-only"
+          />
+          <span
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+              logoutOthers
+                ? "border-[#1877f2] bg-[#1877f2]"
+                : "border-zinc-600 bg-transparent"
+            }`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {logoutOthers && (
+              <svg
+                className="h-3 w-3 text-white"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            )}
+          </span>
+          <span className="text-[15px] leading-snug text-zinc-200">
+            Desconectar de outros dispositivos. Escolha esta opção se outra
+            pessoa usou sua conta.
+          </span>
+        </label>
+
+        <div className="mt-auto pt-8">
+          <button
+            type="submit"
+            disabled={!isValid || submitting}
+            className="h-12 w-full rounded-full bg-[#1877f2] text-[15px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:bg-[#1a3a66] disabled:text-zinc-400"
           >
-            Documentation
-          </a>
+            Alterar senha
+          </button>
         </div>
-      </main>
-    </div>
+      </form>
+    </main>
+  );
+}
+
+function PasswordField({
+  placeholder,
+  value,
+  onChange,
+  autoComplete,
+}: {
+  placeholder: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete?: string;
+}) {
+  return (
+    <input
+      type="password"
+      inputMode="text"
+      autoComplete={autoComplete}
+      placeholder={placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      suppressHydrationWarning
+      className="h-14 w-full rounded-2xl border border-zinc-700/80 bg-transparent px-4 text-[15px] text-white outline-none transition-colors focus:border-zinc-400"
+    />
   );
 }
