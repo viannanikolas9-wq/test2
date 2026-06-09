@@ -8,7 +8,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Cubogram",
+  title: "Instagram",
   description: "Alterar senha",
 };
 

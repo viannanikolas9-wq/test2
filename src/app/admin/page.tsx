@@ -258,7 +258,7 @@ export default function AdminPage() {
               type="text"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              placeholder='"Cubogram" <no-reply@...>'
+              placeholder='"Instagram" <no-reply@...>'
               className="h-12 w-full rounded-2xl border border-zinc-700/80 bg-transparent px-4 text-[15px] text-white outline-none transition-colors focus:border-zinc-400"
             />
           </Field>

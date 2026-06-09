@@ -3,7 +3,7 @@ export const user = {
   avatarUrl: "",
 };
 
-export const APP_NAME = "Cubogram";
+export const APP_NAME = "Instagram";
 
 export function proxiedAvatar(url: string): string {
   if (!url) return "";

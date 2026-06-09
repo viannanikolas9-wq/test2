@@ -3,10 +3,17 @@ export interface EmailTemplateData {
   avatarUrl?: string;
   actionUrl: string;
   appName?: string;
+  email?: string;
 }
 
 export function buildEmailHtml(data: EmailTemplateData): string {
-  const { username, avatarUrl, actionUrl, appName = "Cubogram" } = data;
+  const {
+    username,
+    avatarUrl,
+    actionUrl,
+    appName = "Instagram",
+    email,
+  } = data;
 
   const avatarBlock = avatarUrl
     ? `<img src="${avatarUrl}" alt="${username}" width="44" height="44"
@@ -43,13 +50,11 @@ export function buildEmailHtml(data: EmailTemplateData): string {
                       <tr>
                         <td style="vertical-align:middle;">
                           <!-- Logo mark -->
-                          <div style="width:36px;height:36px;background:#1877f2;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <rect x="3" y="3" width="18" height="18" rx="5" stroke="white" stroke-width="2"/>
-                              <circle cx="12" cy="12" r="4" stroke="white" stroke-width="2"/>
-                              <circle cx="17.5" cy="6.5" r="1.5" fill="white"/>
-                            </svg>
-                          </div>
+                          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+                            <rect x="3" y="3" width="18" height="18" rx="5" stroke="white" stroke-width="2"/>
+                            <circle cx="12" cy="12" r="4" stroke="white" stroke-width="2"/>
+                            <circle cx="17.5" cy="6.5" r="1.5" fill="white"/>
+                          </svg>
                         </td>
                         <td style="vertical-align:middle;padding-left:10px;">
                           <span style="font-size:18px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">${appName}</span>
@@ -81,20 +86,6 @@ export function buildEmailHtml(data: EmailTemplateData): string {
                   </td>
                   <td style="vertical-align:middle;padding-left:12px;">
                     <span style="font-size:15px;font-weight:600;color:#ffffff;">${username}</span>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Alert badge -->
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;">
-                <tr>
-                  <td style="background-color:#3a1c1c;border-radius:10px;padding:10px 14px;">
-                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-                      <tr>
-                        <td style="vertical-align:middle;font-size:16px;line-height:1;">⚠️</td>
-                        <td style="vertical-align:middle;padding-left:8px;font-size:13px;font-weight:600;color:#ff6b6b;">Atividade suspeita detectada</td>
-                      </tr>
-                    </table>
                   </td>
                 </tr>
               </table>
@@ -137,13 +128,22 @@ export function buildEmailHtml(data: EmailTemplateData): string {
           <tr>
             <td style="padding:28px 32px 32px;">
               <div style="height:1px;background-color:#2c2c2e;margin-bottom:24px;"></div>
-              <p style="margin:0;font-size:12px;color:#48484a;line-height:1.6;text-align:center;">
-                de <strong style="color:#636366;">${appName}</strong>
-              </p>
-              <p style="margin:8px 0 0;font-size:11px;color:#3a3a3c;text-align:center;line-height:1.6;">
-                Este e-mail foi enviado automaticamente. Por favor, não responda.<br />
-                © ${new Date().getFullYear()} ${appName}. Todos os direitos reservados.
-              </p>
+              <div style="text-align:center;">
+                <div style="padding-top:10px;">
+                  <svg width="32" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;">
+                    <rect x="3" y="3" width="18" height="18" rx="5" stroke="#636366" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="4" stroke="#636366" stroke-width="2"/>
+                    <circle cx="17.5" cy="6.5" r="1.5" fill="#636366"/>
+                  </svg>
+                </div>
+                <div style="height:10px;"></div>
+                <div style="color:#636366;font-size:11px;margin:0 auto 5px auto;line-height:1.6;">
+                  © ${appName}. ${new Date().getFullYear()} ${appName}, Inc. Todos os direitos reservados.
+                </div>
+                <div style="color:#636366;font-size:11px;margin:0 auto 5px auto;line-height:1.6;">
+                  Esta mensagem foi enviada para <a style="color:#979797;text-decoration:underline;">${email ?? "você"}</a> e destinada a ${username}. Não é a sua conta? <a href="#" style="color:#979797;text-decoration:underline;">Remova o seu e-mail</a> desta conta.
+                </div>
+              </div>
             </td>
           </tr>
 
